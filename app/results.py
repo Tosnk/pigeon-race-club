@@ -274,3 +274,43 @@ def _bird_result(en, arrivals: list[ArrivalView], race: RaceEvent, clocks) -> Bi
 def _seconds(td: timedelta) -> Fraction:
     us = (td.days * 86400 + td.seconds) * 1_000_000 + td.microseconds
     return Fraction(us, 1_000_000)
+
+
+# ------------------------------------------------------------------- timer audit
+
+
+def timer_audit(timer_events: Iterable) -> list[dict]:
+    """Per power cycle of one timer: what the judge saw. Answers "whose loft cheats
+    with time": a non-zero offset in cycle 0 (before any power cut) means the clock was
+    wrong although nothing reset it; checks within a cycle that disagree mean the clock
+    was moved by hand."""
+    by_key = {}
+    for e in timer_events:
+        by_key.setdefault(e.seq, e)
+    evs = sorted(by_key.values(), key=lambda e: e.seq)
+    clock = TimerClock(evs)
+    cycles: dict[int, dict] = {}
+    for e in evs:
+        seg = clock.segment(e)
+        c = cycles.setdefault(seg, {"cycle": seg, "power_on_seq": None, "checks_s": [],
+                                    "arrivals": 0, "unresolved_arrivals": 0})
+        if isinstance(e, PowerOnEvent):
+            c["power_on_seq"] = e.seq
+        elif isinstance(e, ClockCheckEvent):
+            c["checks_s"].append((e.true_time - e.clock).total_seconds())
+        elif isinstance(e, ArrivalEvent):
+            c["arrivals"] += 1
+            if clock.true_time(e) is None:
+                c["unresolved_arrivals"] += 1
+    out = []
+    for c in cycles.values():
+        flags = []
+        if c["cycle"] == 0 and any(abs(x) >= 1 for x in c["checks_s"]):
+            flags.append("clock wrong before any power cut")
+        if c["checks_s"] and max(c["checks_s"]) - min(c["checks_s"]) >= 1:
+            flags.append("judge checks disagree within one cycle")
+        if c["unresolved_arrivals"]:
+            flags.append("arrivals waiting for a judge check")
+        c["flags"] = flags
+        out.append(c)
+    return out
