@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Тестове завдання: Tech Lead (AI-driven development)</title>
+<style>
+:root{--bg:#f7f5f0;--card:#fffdf9;--ink:#1f2328;--muted:#5d6670;--accent:#2f6f5e;--accent-soft:#e3efe9;--line:#e6e1d8;--code:#f1ede4}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--card:#1b1f23;--ink:#e8e6e1;--muted:#9aa3ad;--accent:#7cc4ad;--accent-soft:#1f3a33;--line:#2c3238;--code:#252a30}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.hero{padding:72px 24px 40px;text-align:center}
+.hero .tag{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:4px 12px;border-radius:999px;margin-bottom:18px}
+.hero h1{margin:0 auto;max-width:760px;font-size:clamp(28px,4.5vw,42px);line-height:1.2;letter-spacing:-.01em}
+.hero p{margin:14px auto 0;max-width:600px;color:var(--muted)}
+.hero svg{display:block;margin:0 auto 18px;width:56px;height:56px;color:var(--accent)}
+main{max-width:820px;margin:0 auto 80px;padding:0 20px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 32px;margin:0 0 20px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+h2{margin:0 0 14px;font-size:22px;letter-spacing:-.005em;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:8px;height:22px;border-radius:4px;background:var(--accent)}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:6px 0}
+li::marker{color:var(--accent)}
+strong{font-weight:650}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:6px}
+.table{overflow-x:auto;margin:6px 0 18px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{background:var(--accent-soft);font-weight:650}
+tr:last-child td{border-bottom:0}
+td code,th code{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:0 20px 48px}
+@media (max-width:600px){section.card{padding:22px 18px}.hero{padding-top:48px}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="tag">Тестове завдання</div>
+<h1>Tech Lead (AI-driven development)</h1>
+<p>Клуб поштових голубів · до 4 годин · AI-агенти</p>
+</header>
+<main>
+<section class="card">
+<h2 id="задача">Задача</h2>
+<p>У селі є клуб любителів поштових голубів. Птахів вивозять на місце
+випуску й відпускають усіх одночасно. Кожен летить додому, у свою
+голубʼятню. Відстань від місця випуску до кожної голубʼятні відома. Час
+польоту триває від випуску до першого заходу птаха в голубʼятню після
+випуску. Перемагає птах із найбільшою швидкістю: відстань, поділена на
+час польоту.</p>
+<p>Члени клубу сперечаються: чий голуб найшвидший, чия голубʼятня мухлює
+з часом, який птах найнадійніший, а який щоразу губиться, чи впливає
+погода.</p>
+<p>У кожній голубʼятні стоїть електронний таймер. Він фіксує кожен захід
+птаха й надсилає події. Даних у клубу немає. Справжніх таймерів для
+підключення немає.</p>
+<p>Зробіть застосунок, яким клуб користуватиметься весь сезон. Він рахує
+результати перегонів за протоколом нижче. Решту вирішуєте ви: які ще
+суперечки закривати, як поводиться симулятор таймерів, яким буде
+застосунок і чого не робити.</p>
+</section>
+<section class="card">
+<h2 id="обовʼязкові-вимоги">Обовʼязкові вимоги</h2>
+<ol type="1">
+<li><code>docker compose up</code> піднімає все: застосунок, базу даних
+як окремий сервіс і симулятор таймерів, який надсилає події в
+застосунок, поки той працює.</li>
+<li>Застосунок приймає події і віддає результати перегонів за протоколом
+нижче. Симулятор надсилає події за цим самим протоколом.</li>
+<li>Дані зберігаються в базі й не зникають після
+<code>docker compose down</code> і повторного <code>up</code>.</li>
+<li>Усе запускається і на amd64, і на arm64 (Apple Silicon).</li>
+<li>Усе працює локально на безкоштовних образах, без хмарних акаунтів,
+ключів API і платних сервісів.</li>
+</ol>
+</section>
+<section class="card">
+<h2 id="протокол">Протокол</h2>
+<p>Під час перевірки ми надсилаємо у ваш застосунок власний сценарій і
+порівнюємо результати з відомими відповідями.</p>
+<p><strong>Події.</strong> <code>POST /events</code>, одна подія JSON на
+запит. Відповідь 2xx означає, що подію прийнято.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>type</code></th>
+<th>Хто надсилає</th>
+<th>Поля</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>race</code></td>
+<td>клуб, до старту</td>
+<td><code>race_id</code>, <code>release_at</code>, <code>entries</code>
+(список <code>{ring, loft_id}</code>), <code>distances_m</code> (обʼєкт
+<code>loft_id → метри</code>)</td>
+</tr>
+<tr>
+<td><code>arrival</code></td>
+<td>таймер</td>
+<td><code>timer_id</code>, <code>seq</code>, <code>race_id</code>,
+<code>ring</code>, <code>clock</code></td>
+</tr>
+<tr>
+<td><code>power_on</code></td>
+<td>таймер, після вимкнення світла</td>
+<td><code>timer_id</code>, <code>seq</code>, <code>clock</code></td>
+</tr>
+<tr>
+<td><code>clock_check</code></td>
+<td>таймер, коли суддя звіряє годинник</td>
+<td><code>timer_id</code>, <code>seq</code>, <code>clock</code>,
+<code>true_time</code></td>
+</tr>
+<tr>
+<td><code>ring_replaced</code></td>
+<td>власник птаха</td>
+<td><code>old_ring</code>, <code>new_ring</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Факти.</strong></p>
+<ul>
+<li>Час у подіях записано в ISO 8601 UTC, наприклад
+<code>2026-06-01T07:12:30Z</code>. <code>clock</code> містить час за
+годинником таймера.</li>
+<li>Після помилки чи таймауту відправник повторює запит, тому та сама
+подія може прийти кілька разів.</li>
+<li>Події надходять у довільному порядку. Таймер може мовчати кілька
+годин, а потім надіслати все разом.</li>
+<li><code>seq</code> зростає в межах одного таймера. Пара
+<code>timer_id</code> і <code>seq</code> унікальна для кожної події
+таймера.</li>
+<li>Таймер фіксує кожен захід птаха в голубʼятню: до випуску, після
+випуску, повторні заходи і птахів, яких не записали на перегони.</li>
+<li>Годинник таймера йде з правильною швидкістю. До першого вимкнення
+світла він показує правильний час.</li>
+<li>Після вимкнення світла годинник скидається, і таймер надсилає
+<code>power_on</code>. Пізніше суддя звіряє годинник, і таймер надсилає
+<code>clock_check</code> зі своїм часом і правильним часом.</li>
+<li>Птах може загубити кільце. Тоді йому надівають нове, а власник
+надсилає <code>ring_replaced</code>. Власник може надіслати подію
+пізніше або забути її надіслати. Під час перегонів кільце не
+міняють.</li>
+<li><code>entries</code> містить номер кільця, з яким птаха записали на
+перегони.</li>
+</ul>
+<p><strong>Результати.</strong>
+<code>GET /races/{race_id}/results</code> повертає птахів з
+<code>entries</code>, які долетіли, від найшвидшого:
+<code>[{"ring": "UA-26-0001", "speed_m_per_min": 1234.56}]</code>.
+<code>ring</code> містить номер із <code>entries</code>.
+<code>speed_m_per_min</code> містить швидкість у метрах за хвилину,
+округлену до двох знаків.</p>
+</section>
+<section class="card">
+<h2 id="умови">Умови</h2>
+<ul>
+<li>До 4 годин роботи. Краще одна суперечка, закрита добре, ніж кілька
+наполовину. Коли час вийшов, зупиніться, навіть якщо щось не готово, і
+запишіть, чого бракує.</li>
+<li>Працюйте з AI-агентами.</li>
+<li>Мова, фреймворк, база даних та інтерфейс на ваш вибір. Беріть те, що
+взяли б на роботі, і поясніть чому.</li>
+<li>На питання ми не відповідаємо. Якщо чогось не вистачає, вирішіть
+самі й запишіть припущення в репозиторії.</li>
+<li>Результат залишається вашим і не використовується в наших
+проєктах.</li>
+</ul>
+</section>
+<section class="card">
+<h2 id="що-оцінюємо">Що оцінюємо</h2>
+<p>Ваші рішення та їхнє обґрунтування, правильність результатів на
+нашому сценарії зі збоями, роботу з AI-агентами і те, наскільки легко
+запустити й зрозуміти результат. Дизайн інтерфейсу й кількість функцій
+не оцінюємо.</p>
+</section>
+<section class="card">
+<h2 id="що-надіслати">Що надіслати</h2>
+<p>Посилання на git-репозиторій (GitHub, GitLab або архів з папкою
+<code>.git</code>) разом із CV. Історію комітів залиште як є, без
+squash. Перед відправкою склонуйте репозиторій у чисту папку і
+перевірте, що він запускається.</p>
+<p>Репозиторій має пояснювати себе сам. У рецензента є 30 хвилин і чиста
+машина з Docker. За цей час він має зрозуміти, що робить застосунок,
+запустити його і тести, побачити, чому ви ухвалили саме такі рішення і
+як працювали з AI-агентами. Залиште в репозиторії інструкції для
+агентів, тести та скрипти перевірки, якими ви користувалися.</p>
+</section>
+<section class="card">
+<h2 id="що-далі">Що далі</h2>
+<p>Ми відповідаємо кожному протягом 3 робочих днів. Якщо йдемо далі, то переходимо на наступний етап, де можемо обговорити результат.</p>
+</section>
+</main>
+
+</body>
+</html>
