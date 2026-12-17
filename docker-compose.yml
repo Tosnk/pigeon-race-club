@@ -1,0 +1,52 @@
+# docker compose up  -> db + app (http://localhost:8000) + simulator sending events.
+# All images are free and multi-arch (amd64/arm64). Data lives in the named volume
+# `pgdata`, so `docker compose down` + `up` keeps it (only `down -v` deletes it).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pigeons
+      POSTGRES_PASSWORD: pigeons
+      POSTGRES_DB: pigeons
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pigeons -d pigeons"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  app:
+    build: .
+    image: pigeon-race-club:local
+    environment:
+      DATABASE_URL: postgresql://pigeons:pigeons@db:5432/pigeons
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  simulator:
+    image: pigeon-race-club:local
+    command: ["python", "-m", "simulator", "run", "--url", "http://app:8000"]
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Not started by `up`: docker compose run --rm tests
+  tests:
+    image: pigeon-race-club:local
+    command: ["python", "-m", "pytest", "-q", "tests"]
+    profiles: ["tools"]
+
+volumes:
+  pgdata:

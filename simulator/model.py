@@ -53,7 +53,7 @@ class Season:
         self.rng = random.Random(seed)
         self.tag = tag
         self.lofts = [f"{tag}L{i + 1}" for i in range(lofts)]
-        self.timers = {l: Timer(f"{tag}T-{l}", seq=seq_base) for l in self.lofts}
+        self.timers = {l: Timer(f"T-{l}", seq=seq_base) for l in self.lofts}
         self.birds: list[Bird] = []
         n = 0
         for l in self.lofts:
